@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>🍺 8-Bit Beer Pong</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: #00ffcc;
+    font-family: monospace;
+    text-align: center;
+}
+
+/* area gioco */
+#game {
+    position: relative;
+    width: 420px;
+    height: 520px;
+    margin: 20px auto;
+    overflow: hidden;
+    border: 4px solid #00ffcc;
+
+    background:
+        linear-gradient(#000, #001133);
+}
+
+/* scanline */
+#game::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(0,0,0,0),
+        rgba(0,0,0,0) 2px,
+        rgba(0,255,255,0.08) 3px
+    );
+    pointer-events: none;
+}
+
+/* tavolo */
+.table {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 120px;
+    background: repeating-linear-gradient(
+        to right,
+        #003 0px,
+        #003 20px,
+        #005 20px,
+        #005 40px
+    );
+}
+
+/* bicchieri */
+.cup {
+    position: absolute;
+    font-size: 26px;
+}
+
+/* pallina */
+.ball {
+    position: absolute;
+    font-size: 18px;
+}
+
+/* player */
+#player {
+    position: absolute;
+    bottom: 80px;
+    left: 180px;
+    font-size: 30px;
+}
+
+/* HUD */
+#hud {
+    margin-top: 10px;
+}
+
+/* messaggio */
+#msg {
+    color: yellow;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🍺 8-BIT BEER PONG</h2>
+
+<div id="hud">
+Score: <span id="score">0</span>
+</div>
+
+<div id="game">
+    <div id="player">🏓</div>
+    <div class="table"></div>
+    <div id="msg"></div>
+</div>
+
+<script>
+
+let game = document.getElementById("game");
+let player = document.getElementById("player");
+let scoreEl = document.getElementById("score");
+let msg = document.getElementById("msg");
+
+let px = 180;
+let score = 0;
+
+let ball = null;
+let cups = [];
+
+/* movimento player */
+document.addEventListener("keydown", e=>{
+    if(e.key==="ArrowLeft" && px>0) px-=20;
+    if(e.key==="ArrowRight" && px<380) px+=20;
+    player.style.left = px+"px";
+
+    if(e.key===" " && !ball) shoot();
+});
+
+/* crea bicchieri */
+function createCups(){
+    let rows = 3;
+    for(let r=0;r<rows;r++){
+        for(let i=0;i<=r;i++){
+            let c=document.createElement("div");
+            c.className="cup";
+            c.innerText="🍺";
+            c.style.left = (180 - r*20 + i*40) + "px";
+            c.style.top = (80 + r*40) + "px";
+
+            game.appendChild(c);
+
+            cups.push({
+                el:c,
+                x:parseInt(c.style.left),
+                y:parseInt(c.style.top),
+                hit:false
+            });
+        }
+    }
+}
+
+/* tiro */
+function shoot(){
+    ball=document.createElement("div");
+    ball.className="ball";
+    ball.innerText="⚽";
+    ball.style.left=px+"px";
+    ball.style.top="420px";
+
+    game.appendChild(ball);
+}
+
+/* update */
+function update(){
+
+    if(ball){
+        ball.style.top = (parseInt(ball.style.top)-6)+"px";
+
+        let bx=parseInt(ball.style.left);
+        let by=parseInt(ball.style.top);
+
+        cups.forEach(c=>{
+            if(!c.hit &&
+               bx>c.x-10 && bx<c.x+20 &&
+               by>c.y-10 && by<c.y+20){
+
+                c.hit=true;
+                c.el.innerText="💥";
+                score+=10;
+                scoreEl.innerText=score;
+                msg.innerText="COLPITO!";
+
+                setTimeout(()=>c.el.remove(),300);
+            }
+        });
+
+        if(by<0){
+            ball.remove();
+            ball=null;
+        }
+    }
+
+    /* win */
+    if(cups.every(c=>c.hit)){
+        msg.innerText="🏆 VITTORIA!";
+    }
+}
+
+createCups();
+setInterval(update,20);
+
+</script>
+
+</body>
+</html>
